@@ -19,7 +19,8 @@
 ## 2. Dataset
 
 本研究使用課程提供的 OpenABC-D 資料子集。
-
+ openabc_data資料下載: https://drive.google.com/drive/folders/10r7MSXyhXNVXPOzF25F1LYlZk5fFSaR2?usp=sharing
+ 
 - 電路數量：27 個
 - 每個電路：1,500 組合成操作序列
 - 每組操作序列：20 個操作
