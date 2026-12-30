@@ -255,4 +255,4 @@ https://yang1231103-sys.github.io/OpenABC-D-Graph-Prediction/
 
 AI Usage Disclosure:
 
-[請依實際使用情形填寫 AI 工具名稱、模型版本、使用目的、提示詞或工具流程，以及相關成本。請勿填寫未實際發生的實驗或工具使用紀錄。]
+本次期末專題使用 chat GPt 輔助完成網頁製作
