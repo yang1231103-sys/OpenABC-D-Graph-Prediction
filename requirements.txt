@@ -1,0 +1,7 @@
+# Read graph tensors, fixed split tables, and calculate MSE.
+numpy==1.26.4
+pandas==2.2.3
+torch>=2.5
+scikit-learn
+matplotlib
+joblib

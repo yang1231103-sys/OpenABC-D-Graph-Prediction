@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="使用 OpenABC-D、AIG 圖論特徵與合成操作序列進行電路合成品質預測的研究展示。">
+  <meta name="theme-color" content="#07172d">
+  <title>電路合成品質預測｜OpenABC-D 研究展示</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="回到首頁">
+      <span class="brand-mark">AIG</span>
+      <span>GRAPH<span class="brand-dot">/</span>CIRCUIT</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="開啟導覽選單" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#research">研究問題</a>
+      <a href="#dataset">資料集</a>
+      <a href="#method">研究方法</a>
+      <a href="#experiments">實驗結果</a>
+      <a href="#discussion">討論</a>
+      <a href="#reproducibility">重現方式</a>
+    </nav>
+    <a class="nav-cta" href="#references">參考資料 ↗</a>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> GRAPH THEORY FINAL PROJECT · 2026</div>
+          <h1>基於 AIG 圖論特徵與合成操作序列之<br><em>電路合成品質預測</em></h1>
+          <p class="hero-lead">結合電路圖的拓樸結構與合成操作序列，研究圖論特徵對 AND Gate 數量預測的價值，以及模型面對未見電路時的泛化能力。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#experiments">查看實驗結果 <span>↓</span></a>
+            <a class="button button-ghost" href="#method">了解研究方法</a>
+          </div>
+          <div class="hero-meta">
+            <div><span class="meta-label">DATASET</span><strong>OpenABC-D</strong></div>
+            <div><span class="meta-label">TASK</span><strong>AND Gate Prediction</strong></div>
+            <div><span class="meta-label">MODELS</span><strong>Linear Regression · Random Forest</strong></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-label="AIG 有向圖示意">
+          <div class="visual-glow"></div>
+          <div class="visual-label label-top">AIG / DIRECTED ACYCLIC GRAPH</div>
+          <svg class="aig-hero" viewBox="0 0 620 420" role="img" aria-label="由輸入節點、AND 節點與輸出節點構成的電路圖示意">
+            <defs>
+              <linearGradient id="edgeGrad" x1="0" x2="1"><stop offset="0" stop-color="#38bcd0"/><stop offset="1" stop-color="#8bdbdf"/></linearGradient>
+              <filter id="softGlow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g fill="none" stroke="url(#edgeGrad)" stroke-width="2.2" opacity=".88">
+              <path d="M85 100 L225 100 L330 205 L470 205"/><path d="M85 300 L225 300 L330 205"/>
+              <path d="M225 100 L330 205 L470 325"/><path d="M85 100 L225 300" opacity=".25"/>
+              <path d="M330 205 L470 205 L545 205"/>
+            </g>
+            <g fill="#0d2b48" stroke="#45c6d6" stroke-width="2" filter="url(#softGlow)">
+              <circle cx="85" cy="100" r="18"/><circle cx="85" cy="300" r="18"/>
+              <circle cx="225" cy="100" r="20"/><circle cx="225" cy="300" r="20"/>
+              <circle cx="330" cy="205" r="25"/><circle cx="470" cy="205" r="20"/>
+              <circle cx="470" cy="325" r="17"/>
+            </g>
+            <g fill="#d8fbff" font-size="13" font-family="Arial,sans-serif" text-anchor="middle">
+              <text x="85" y="65">INPUT</text><text x="85" y="337">INPUT</text>
+              <text x="225" y="64">AND</text><text x="225" y="264">AND</text>
+              <text x="330" y="210" font-weight="700">AND</text>
+              <text x="470" y="170">OUTPUT</text><text x="470" y="365">NODE</text>
+            </g>
+            <g fill="#f7c66b" stroke="#f7c66b"><circle cx="280" cy="155" r="4"/><circle cx="400" cy="260" r="4"/></g>
+            <g stroke="#f7c66b" stroke-width="2"><path d="M274 145 l12 20 M286 145 l-12 20"/><path d="M394 250 l12 20 M406 250 l-12 20"/></g>
+            <g fill="#9bb8cd" font-size="11" font-family="Arial,sans-serif"><text x="292" y="133">inverted edge</text><text x="414" y="290">edge</text></g>
+          </svg>
+          <div class="visual-caption"><span class="status-dot"></span> 圖結構轉換為可學習的數值特徵</div>
+          <div class="visual-label label-bottom">VERTICES · EDGES · PATHS · FEATURES</div>
+        </div>
+      </div>
+      <div class="hero-footnote">研究展示網站 <span>／</span> National Changhua University of Education · Graph Theory</div>
+    </section>
+
+    <section class="quick-stats section-shell" aria-label="研究摘要數據">
+      <div class="stat-card"><span class="stat-number">27</span><span class="stat-name">電路設計</span><small>OpenABC-D 隨附子集</small></div>
+      <div class="stat-card"><span class="stat-number">40,500</span><span class="stat-name">合成樣本</span><small>27 designs × 1,500 recipes</small></div>
+      <div class="stat-card"><span class="stat-number">156</span><span class="stat-name">模型輸入特徵</span><small>16 Graph + 140 Operation</small></div>
+      <div class="stat-card stat-highlight"><span class="stat-number">7.09%</span><span class="stat-name">set1 RMSE 降幅</span><small>加入圖論特徵後</small></div>
+    </section>
+
+    <section class="content-section section-shell" id="research">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / RESEARCH QUESTION</div><h2>研究問題與動機</h2></div>
+        <p>我們不只想知道模型能否預測，更想知道圖結構資訊在什麼情境下有幫助。</p>
+      </div>
+      <div class="two-column">
+        <article class="panel question-panel">
+          <span class="panel-kicker">CORE QUESTION</span>
+          <h3>AIG 圖論特徵結合合成操作序列，能否提升電路合成品質預測？</h3>
+          <p>同一個初始電路可以套用多組合成操作序列，產生不同的合成結果。本研究以初始 AIG 與 20 個操作代碼為輸入，預測合成後的 AND Gate 數量。</p>
+        </article>
+        <article class="panel hypothesis-panel">
+          <span class="panel-kicker">RESEARCH HYPOTHESES</span>
+          <div class="hypothesis-item"><span class="hypothesis-index">H1</span><div><strong>圖結構提供額外資訊</strong><p>加入節點、邊、度數與路徑特徵，可能改善預測表現。</p></div></div>
+          <div class="hypothesis-item"><span class="hypothesis-index">H2</span><div><strong>模型具備跨電路泛化能力</strong><p>圖論特徵的預測價值，可能延伸到訓練期間未見過的電路。</p></div></div>
+          <p class="hypothesis-note">以上為待驗證假設；實驗結果可能支持，也可能不支持。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section section-shell section-tinted" id="dataset">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / DATASET</div><h2>資料集與評估切分</h2></div>
+        <p>使用課程提供的 OpenABC-D 子集，包含 27 個電路的初始圖、操作序列與合成統計。</p>
+      </div>
+      <div class="dataset-grid">
+        <div class="dataset-card"><span class="big-data">27</span><strong>Designs</strong><p>不同的電路設計</p></div>
+        <div class="dataset-card"><span class="big-data">1,500</span><strong>Recipes / Design</strong><p>每個電路的合成操作序列數</p></div>
+        <div class="dataset-card"><span class="big-data">20</span><strong>Operations / Recipe</strong><p>每組序列包含 20 個操作</p></div>
+        <div class="dataset-card"><span class="big-data">7</span><strong>Operation Codes</strong><p>操作代碼範圍為 0～6</p></div>
+      </div>
+      <div class="split-comparison">
+        <article class="split-card">
+          <div class="split-head"><span class="split-tag">SET 1</span><h3>已知電路的新操作序列</h3></div>
+          <p>訓練與測試可能包含相同電路，但保留不同的 recipe ID。</p>
+          <div class="split-bars"><div><span>Train</span><b>24,300</b><i style="width:80%"></i></div><div><span>Validation</span><b>2,700</b><i style="width:9%"></i></div><div><span>Test</span><b>13,500</b><i style="width:45%"></i></div></div>
+          <div class="split-total">40,500 samples across train / validation / test</div>
+        </article>
+        <article class="split-card">
+          <div class="split-head"><span class="split-tag split-tag-gold">SET 2</span><h3>未見電路的泛化測試</h3></div>
+          <p>以 design 為單位切分；測試電路不出現在訓練與驗證資料中。</p>
+          <div class="split-bars"><div><span>Train</span><b>21,000</b><i style="width:70%"></i></div><div><span>Validation</span><b>6,000</b><i style="width:20%"></i></div><div><span>Test</span><b>13,500</b><i style="width:45%"></i></div></div>
+          <div class="split-total">14 train designs · 4 validation designs · 9 test designs</div>
+        </article>
+      </div>
+      <div class="note-box"><strong>預測目標：</strong>官方目標欄位選擇 AND gates（TARGET_INDEX = 0）。模型使用的是依每個電路 1,500 組結果進行標準化後的 label，因此 MAE / RMSE 為標準化尺度，並非原始 gate 數量。</div>
+    </section>
+
+    <section class="content-section section-shell" id="method">
+      <div class="section-heading">
+        <div><div class="eyebrow">03 / METHODOLOGY</div><h2>研究方法與特徵設計</h2></div>
+        <p>將 AIG 圖結構轉換成統計特徵，再與合成操作序列合併，輸入傳統機器學習模型。</p>
+      </div>
+      <div class="pipeline">
+        <div class="pipeline-step"><span class="step-no">01</span><div class="step-icon">▦</div><h3>OpenABC-D</h3><p>初始 AIG<br>20-step recipe</p></div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step"><span class="step-no">02</span><div class="step-icon">◇</div><h3>Graph Features</h3><p>16 維結構特徵</p></div>
+        <div class="pipeline-arrow">+</div>
+        <div class="pipeline-step"><span class="step-no">03</span><div class="step-icon">▤</div><h3>One-hot Encoding</h3><p>140 維操作特徵</p></div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step"><span class="step-no">04</span><div class="step-icon">⌘</div><h3>Machine Learning</h3><p>Linear Regression<br>Random Forest</p></div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step pipeline-output"><span class="step-no">05</span><div class="step-icon">◎</div><h3>Prediction</h3><p>Normalized<br>AND Gate label</p></div>
+      </div>
+      <div class="method-grid">
+        <article class="panel">
+          <div class="panel-topline"><span class="panel-kicker">AIG STRUCTURE</span><span class="pill">16 features</span></div>
+          <h3>圖論特徵</h3>
+          <div class="feature-list">
+            <div><span>Node / Edge Count</span><small>頂點數與邊數</small></div>
+            <div><span>Average / Maximum Degree</span><small>平均度數、最大度數與方向度數統計</small></div>
+            <div><span>DAG Longest Path</span><small>有向圖最長路徑</small></div>
+            <div><span>Inverted / Normal Edges</span><small>反相邊與一般邊數量</small></div>
+            <div><span>Node Type Counts</span><small>三種 node_type 類別的數量</small></div>
+            <div><span>NINV Statistics</span><small>反相前驅數量總和與最大值</small></div>
+          </div>
+          <p class="small-note">node_type 的 0、1、2 類別語義尚未確認，因此以類別數量統計，不自行推定節點意義。</p>
+        </article>
+        <article class="panel">
+          <div class="panel-topline"><span class="panel-kicker">SYNTHESIS RECIPE</span><span class="pill pill-cyan">140 features</span></div>
+          <h3>合成操作序列</h3>
+          <p>每筆 recipe 有 20 個操作位置，每個位置有 7 種可能類別（0～6）。使用 One-hot Encoding 將類別轉為二元向量。</p>
+          <div class="encoding-visual">
+            <div class="encoding-row"><span>Position 01</span><div class="onehot"><i></i><i class="active"></i><i></i><i></i><i></i><i></i><i></i></div><b>7 dims</b></div>
+            <div class="encoding-row"><span>Position 02</span><div class="onehot"><i></i><i></i><i></i><i class="active"></i><i></i><i></i><i></i></div><b>7 dims</b></div>
+            <div class="encoding-row"><span>…</span><div class="onehot muted"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>× 20</b></div>
+            <div class="encoding-result"><strong>20 × 7 = 140</strong><span>operation features</span></div>
+          </div>
+          <p class="small-note">One-hot 表示避免把操作代碼誤當作具有大小順序的連續數值。</p>
+        </article>
+      </div>
+      <div class="model-strip"><div><span class="model-symbol">LR</span><div><strong>Linear Regression</strong><small>線性基準模型</small></div></div><div><span class="model-symbol model-symbol-cyan">RF</span><div><strong>Random Forest Regressor</strong><small>樹模型，學習非線性關係</small></div></div><div><span class="model-symbol model-symbol-gold">3</span><div><strong>Evaluation Metrics</strong><small>MAE · RMSE · R²</small></div></div></div>
+    </section>
+
+    <section class="content-section section-shell section-tinted" id="experiments">
+      <div class="section-heading">
+        <div><div class="eyebrow">04 / EXPERIMENTS & RESULTS</div><h2>實驗結果</h2></div>
+        <p>核心比較採用相同 Random Forest 設定，觀察加入圖論特徵前後的預測變化。</p>
+      </div>
+      <div class="experiment-tabs" role="tablist" aria-label="選擇實驗結果">
+        <button class="tab-button active" data-tab="set1" role="tab" aria-selected="true">set1 · 已知電路</button>
+        <button class="tab-button" data-tab="set2" role="tab" aria-selected="false">set2 · 未見電路</button>
+        <button class="tab-button" data-tab="normalized" role="tab" aria-selected="false">set2 · 比例特徵</button>
+      </div>
+      <div class="tab-panel active" id="panel-set1" role="tabpanel">
+        <div class="result-summary"><div><span class="result-label">TEST RMSE IMPROVEMENT</span><strong class="result-big positive">−7.09%</strong><p>加入圖論特徵後，測試集 RMSE 降低。</p></div><div class="result-side"><span>Operation Only</span><strong>0.9303</strong><span>Graph + Operation</span><strong class="cyan-text">0.8643</strong></div></div>
+        <div class="chart-card"><div class="chart-title"><h3>set1 Test RMSE</h3><span>Lower is better</span></div><div id="chart-set1" class="bar-chart"></div></div>
+        <div class="table-wrap"><table><thead><tr><th>模型</th><th>Features</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody><tr><td>RF Operation Only</td><td>140</td><td>0.7464</td><td>0.9303</td><td>0.1520</td></tr><tr class="row-highlight"><td>RF Graph + Operation</td><td>156</td><td>0.6920</td><td><strong>0.8643</strong></td><td>0.2680</td></tr></tbody></table></div>
+        <p class="result-interpretation"><strong>解讀：</strong>在 set1 的評估情境中，加入 16 個圖論特徵後，MAE 與 RMSE 均下降，R² 上升，結果支持圖論特徵對已知電路的新操作序列預測具有額外資訊價值。</p>
+      </div>
+      <div class="tab-panel" id="panel-set2" role="tabpanel" hidden>
+        <div class="result-summary"><div><span class="result-label">RAW GRAPH + OPERATION</span><strong class="result-big negative">+28.32%</strong><p>相較 Operation Only，測試集 RMSE 增加。</p></div><div class="result-side"><span>Operation Only</span><strong>0.8233</strong><span>Raw Graph + Operation</span><strong class="gold-text">1.0565</strong></div></div>
+        <div class="chart-card"><div class="chart-title"><h3>set2 Test RMSE</h3><span>Lower is better</span></div><div id="chart-set2" class="bar-chart"></div></div>
+        <div class="table-wrap"><table><thead><tr><th>模型</th><th>Features</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody><tr class="row-highlight"><td>RF Operation Only</td><td>140</td><td>0.6442</td><td><strong>0.8233</strong></td><td>0.3222</td></tr><tr><td>RF Raw Graph + Operation</td><td>156</td><td>0.8377</td><td>1.0565</td><td>−0.1162</td></tr></tbody></table></div>
+        <p class="result-interpretation"><strong>解讀：</strong>在 set2 未見電路測試中，原始圖論特徵未能改善泛化表現。負 R² 表示模型表現低於使用測試標籤平均值作為預測的基準。</p>
+      </div>
+      <div class="tab-panel" id="panel-normalized" role="tabpanel" hidden>
+        <div class="result-summary"><div><span class="result-label">NORMALIZED GRAPH + OPERATION</span><strong class="result-big gold-text">1.0256</strong><p>比原始圖特徵模型改善約 2.93%，仍未優於 Operation Only。</p></div><div class="result-side"><span>Operation Only</span><strong>0.8233</strong><span>Raw Graph + Operation</span><strong>1.0565</strong><span>Normalized Graph + Operation</span><strong class="gold-text">1.0256</strong></div></div>
+        <div class="chart-card"><div class="chart-title"><h3>set2 Test RMSE · Feature Representation</h3><span>Lower is better</span></div><div id="chart-normalized" class="bar-chart"></div></div>
+        <div class="table-wrap"><table><thead><tr><th>模型</th><th>Features</th><th>Validation RMSE</th><th>Test RMSE</th><th>Test R²</th></tr></thead><tbody><tr><td>Operation Only</td><td>140</td><td>0.9633</td><td>0.8233</td><td>0.3222</td></tr><tr><td>Raw Graph + Operation</td><td>156</td><td>1.0085</td><td>1.0565</td><td>−0.1162</td></tr><tr class="row-highlight"><td>Normalized Graph + Operation</td><td>148</td><td>0.9879</td><td>1.0256</td><td>−0.0518</td></tr></tbody></table></div>
+        <p class="result-interpretation"><strong>解讀：</strong>比例型特徵相較原始圖論特徵略有改善，但仍未超越 Operation Only。此結果屬於探索性實驗，因比例型設計是在觀察 set2 測試結果後提出。</p>
+      </div>
+      <div class="metric-explainer"><div><strong>MAE</strong><span>平均絕對誤差，越低越好。</span></div><div><strong>RMSE</strong><span>均方根誤差，越低越好，對較大誤差較敏感。</span></div><div><strong>R²</strong><span>決定係數；負值代表低於測試集平均值基準。</span></div></div>
+    </section>
+
+    <section class="content-section section-shell" id="importance">
+      <div class="section-heading">
+        <div><div class="eyebrow">05 / FEATURE IMPORTANCE</div><h2>特徵重要性分析</h2></div>
+        <p>以下是 set1 的 RF Graph + Operation 模型之內建 impurity-based feature importance。</p>
+      </div>
+      <div class="importance-layout">
+        <div class="importance-card">
+          <div class="importance-total"><div><span>GRAPH FEATURES</span><strong>39.66%</strong></div><div><span>OPERATION FEATURES</span><strong>60.34%</strong></div></div>
+          <div class="importance-stack"><span style="width:39.6627%"></span><span style="width:60.3373%"></span></div>
+          <div class="legend-row"><span><i class="legend-dot graph-dot"></i>16 個圖論特徵</span><span><i class="legend-dot operation-dot"></i>140 個操作特徵</span></div>
+          <p class="small-note">重要性加總反映模型內部的分裂貢獻，不等同因果影響或預測準確率。</p>
+        </div>
+        <div class="top-features panel">
+          <span class="panel-kicker">TOP FEATURES · SET1 RANDOM FOREST</span>
+          <div class="feature-rank"><span>01</span><div><strong>dag_longest_path</strong><i style="width:100%"></i></div><b>0.0662</b></div>
+          <div class="feature-rank"><span>02</span><div><strong>node_type_1_count</strong><i style="width:70.8%"></i></div><b>0.0469</b></div>
+          <div class="feature-rank"><span>03</span><div><strong>maximum_row1_degree</strong><i style="width:48.8%"></i></div><b>0.0323</b></div>
+          <div class="feature-rank"><span>04</span><div><strong>maximum_degree</strong><i style="width:48.5%"></i></div><b>0.0321</b></div>
+          <div class="feature-rank"><span>05</span><div><strong>node_type_0_count</strong><i style="width:41.6%"></i></div><b>0.0275</b></div>
+        </div>
+      </div>
+      <div class="note-box"><strong>解讀限制：</strong>node_type 的數值語義尚未由目前資料檢查確認，因此以 node_type_0 / 1 / 2 類別名稱呈現；Feature Importance 不應被解讀為因果關係。</div>
+    </section>
+
+    <section class="content-section section-shell section-tinted" id="discussion">
+      <div class="section-heading">
+        <div><div class="eyebrow">06 / DISCUSSION</div><h2>跨電路分布差異與限制</h2></div>
+        <p>set2 的測試電路規模超出訓練資料範圍，是模型泛化不佳的可能因素之一。</p>
+      </div>
+      <div class="shift-callout"><div class="shift-big">9 / 9</div><div><strong>測試電路的 Node Count 全部超出訓練範圍</strong><p>訓練最大值 30,664；測試最小值 46,469。Edge Count 亦有 9 / 9 個測試電路超出訓練範圍。</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>圖特徵</th><th>Train Range</th><th>Test Range</th><th>測試電路超出數</th></tr></thead><tbody>
+        <tr><td>Node Count</td><td>709 – 30,664</td><td>46,469 – 139,719</td><td><span class="outlier-badge">9 / 9</span></td></tr>
+        <tr><td>Edge Count</td><td>1,064 – 59,655</td><td>84,160 – 234,331</td><td><span class="outlier-badge">9 / 9</span></td></tr>
+        <tr><td>Node Type 2 Count</td><td>487 – 29,623</td><td>40,778 – 114,771</td><td><span class="outlier-badge">9 / 9</span></td></tr>
+        <tr><td>Maximum Degree</td><td>40 – 1,235</td><td>144 – 12,288</td><td><span class="outlier-badge">7 / 9</span></td></tr>
+        <tr><td>DAG Longest Path</td><td>9 – 819</td><td>23 – 86</td><td><span class="normal-badge">0 / 9</span></td></tr>
+      </tbody></table></div>
+      <div class="discussion-grid">
+        <article class="panel"><span class="panel-kicker">OBSERVATION</span><h3>電路規模差異明顯</h3><p>測試電路的節點與邊數普遍較大，部分特徵落在訓練資料未涵蓋的範圍。</p></article>
+        <article class="panel"><span class="panel-kicker">POSSIBLE EXPLANATION</span><h3>樹模型外插能力有限</h3><p>Random Forest 可能難以將訓練電路學到的結構與標籤關係，直接延伸到更大規模的未見電路。</p></article>
+        <article class="panel"><span class="panel-kicker">LIMITATION</span><h3>仍需進一步驗證</h3><p>範圍比較是初步分布診斷，無法單獨證明規模差異是預測誤差升高的唯一原因。</p></article>
+      </div>
+      <div class="limitations"><h3>研究限制</h3><ul><li>資料子集包含 27 個電路，跨電路測試僅有 9 個設計。</li><li>目前使用手工設計的圖統計特徵，未直接學習完整圖表示。</li><li>node_type 類別語義尚未確認，僅作類別計數。</li><li>set2 比例型特徵是在觀察測試結果後提出，屬探索性分析；獨立測試仍待補充。</li><li>官方 label 使用每個電路完整 1,500 組結果計算標準化參數，實際部署需另行設計可用的標準化方案。</li></ul></div>
+    </section>
+
+    <section class="content-section section-shell" id="conclusion">
+      <div class="section-heading">
+        <div><div class="eyebrow">07 / CONCLUSION</div><h2>研究結論與未來方向</h2></div>
+        <p>圖論特徵具有情境依賴的預測價值；跨電路泛化仍是需要解決的核心挑戰。</p>
+      </div>
+      <div class="conclusion-grid">
+        <div class="conclusion-card"><span class="conclusion-no">01</span><strong>已知電路情境</strong><p>set1 中，加入圖論特徵使 Test RMSE 降低約 7.09%。</p></div>
+        <div class="conclusion-card"><span class="conclusion-no">02</span><strong>未見電路情境</strong><p>set2 中，原始圖論特徵未改善預測表現，比例型特徵僅部分改善。</p></div>
+        <div class="conclusion-card"><span class="conclusion-no">03</span><strong>未來研究方向</strong><p>擴增電路設計、建立跨規模特徵、探索 GNN 或其他具圖結構歸納偏置的方法。</p></div>
+      </div>
+      <div class="closing-line"><span>THANK YOU</span><h2>Questions & Discussion</h2><p>感謝聆聽，歡迎提問。</p></div>
+    </section>
+
+    <section class="content-section section-shell section-tinted" id="reproducibility">
+      <div class="section-heading">
+        <div><div class="eyebrow">08 / REPRODUCIBILITY</div><h2>程式、環境與重現方式</h2></div>
+        <p>提供資料取得來源、程式入口與基本執行流程，方便檢視及重現研究。</p>
+      </div>
+      <div class="repro-grid">
+        <article class="panel"><span class="panel-kicker">ENVIRONMENT</span><h3>執行環境</h3><div class="env-row"><span>Python</span><strong>3.10.22</strong></div><div class="env-row"><span>Data handling</span><strong>NumPy · Pandas · PyTorch</strong></div><div class="env-row"><span>Machine Learning</span><strong>Scikit-learn</strong></div><div class="env-row"><span>Visualization</span><strong>Matplotlib</strong></div><p class="small-note">完整套件版本以專案的 environment.txt / requirements.txt 為準。</p></article>
+        <article class="panel"><span class="panel-kicker">PIPELINE COMMANDS</span><h3>主要執行流程</h3><div class="command"><span>01</span><code>python dataset_tools/example.py --split set1</code></div><div class="command"><span>02</span><code>python feature_extraction.py</code></div><div class="command"><span>03</span><code>python train_model.py</code></div><div class="command"><span>04</span><code>python rf_ablation.py</code></div><div class="command"><span>05</span><code>python feature_extraction_set2.py</code></div><div class="command"><span>06</span><code>python rf_ablation_set2.py</code></div><div class="small-note">以上命令依序執行；比例型特徵與額外分析程式可依 README 說明選擇執行。</div></article>
+      </div>
+      <div class="github-placeholder"><div><span class="panel-kicker">SOURCE CODE</span><h3>程式碼與完整執行說明</h3><p>請將下方按鈕連結替換成你們實際的公開 GitHub 儲存庫網址。</p></div><a class="button button-primary" href="https://github.com/REPLACE-ME/REPLACE-ME" target="_blank" rel="noopener">GitHub Repository ↗</a></div>
+    </section>
+
+    <section class="content-section section-shell" id="team">
+      <div class="section-heading"><div><div class="eyebrow">09 / TEAM & DISCLOSURE</div><h2>成員分工與 AI 使用揭露</h2></div><p>正式公開前，請將方括號中的欄位替換為實際資訊。</p></div>
+      <div class="two-column">
+        <article class="panel"><span class="panel-kicker">TEAM MEMBERS</span><h3>組員與分工</h3><div class="placeholder-row"><strong>[組別／組長姓名]</strong><span>[學號] · [負責工作]</span></div><div class="placeholder-row"><strong>[組員姓名]</strong><span>[學號] · [負責工作]</span></div><div class="placeholder-row"><strong>[組員姓名]</strong><span>[學號] · [負責工作]</span></div></article>
+        <article class="panel"><span class="panel-kicker">AI USAGE DISCLOSURE</span><h3>AI 使用揭露</h3><p>本專題曾使用 ChatGPT 協助研究規劃、程式除錯、技術概念釐清及文字整理。資料處理、模型執行與實驗結果由專題團隊實際執行及檢查。</p><div class="placeholder-row"><strong>模型版本</strong><span>[請依實際使用紀錄填寫]</span></div><div class="placeholder-row"><strong>提示詞／工具流程</strong><span>[請補充主要用途與流程]</span></div><div class="placeholder-row"><strong>使用成本</strong><span>[請依實際帳務或方案填寫]</span></div></article>
+      </div>
+    </section>
+
+    <section class="content-section section-shell section-tinted" id="references">
+      <div class="section-heading"><div><div class="eyebrow">10 / REFERENCES</div><h2>參考資料</h2></div><p>資料集、原始論文與邏輯合成工具來源。</p></div>
+      <div class="reference-list">
+        <a href="https://arxiv.org/abs/2110.11292" target="_blank" rel="noopener"><span>[01]</span><div><strong>OpenABC-D 原始論文</strong><small>OpenABC: A Large-Scale Dataset for Machine Learning Guided Integrated Circuit Optimization</small></div><b>↗</b></a>
+        <a href="https://github.com/NYU-MLDA/OpenABC" target="_blank" rel="noopener"><span>[02]</span><div><strong>OpenABC 原始儲存庫</strong><small>NYU-MLDA / OpenABC</small></div><b>↗</b></a>
+        <a href="https://zenodo.org/records/6399454" target="_blank" rel="noopener"><span>[03]</span><div><strong>OpenABC-D 官方資料發布頁</strong><small>Zenodo record 6399454</small></div><b>↗</b></a>
+        <a href="https://people.eecs.berkeley.edu/~alanmi/abc/" target="_blank" rel="noopener"><span>[04]</span><div><strong>ABC Logic Synthesis Tool</strong><small>Berkeley Logic Synthesis and Verification Group</small></div><b>↗</b></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-mark">AIG</span><strong>GRAPH / CIRCUIT</strong></div>
+    <p>OpenABC-D · Graph Theory Final Project · 2026</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
