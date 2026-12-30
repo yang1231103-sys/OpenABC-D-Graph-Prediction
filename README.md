@@ -1,57 +1,258 @@
-# 圖形理論期末專題：電路圖與合成流程研究
+# Circuit Synthesis Quality Prediction Using AIG Graph Features and Machine Learning
 
-使用 OpenABC-D 資料，自訂預測、排序、推薦、搜尋或結構分析任務。**研究須實際使用圖的頂點、邊、路徑或子圖，說明圖論概念在方法或證據中的作用。**
+**圖論期末專題：基於 AIG 圖論特徵與合成操作序列之電路合成品質預測研究**
 
-歡迎以大型語言模型（LLM）、代理式人工智慧（Agentic AI）或 LLM＋GNN 探索研究問題。
+本研究使用 OpenABC-D 資料集，結合 AIG（And-Inverter Graph）圖論結構特徵與合成操作序列，建立機器學習模型，預測電路合成後的標準化 AND Gate 數量。
 
-完整要求見[專題說明書](docs/graph-final-project-readme.pdf)，來源與授權見 [CREDITS.md](CREDITS.md)。
+研究主要探討圖論特徵是否能改善電路合成品質預測，以及模型能否泛化至訓練階段未曾看過的電路。
 
-## 研究要求
+## 1. Research Objectives
 
-- 提出明確研究問題、假設與圖論依據，自訂方法及合理比較基準。
-- 至少兩組能驗證假設的對照實驗，交代改變與固定的條件。
-- 依任務定義指標與評估方式，分析效果差異、假設支持程度及失敗原因。
-- 保存資料來源、程式、環境、參數與評估紀錄，提供可重現的執行方式。
-- 使用 LLM 或 AI 代理時，記錄模型版本、提示詞、工具流程與執行成本。
+本研究主要研究問題：
 
-評分重視問題、方法與實驗證據，不以單一分數排名。
+1. 加入 AIG 圖論特徵，是否能改善電路合成品質預測？
+2. 圖論特徵是否能提升模型對未見電路的泛化能力？
+3. 電路結構規模差異是否會影響模型的預測表現？
 
-## 原始論文與資料集提供什麼
+研究假設為：AIG 的節點、邊、度數及 DAG 路徑等結構資訊，可以補充合成操作序列所提供的資訊。
 
-- **論文目的**：建立公開且附實際結果的電路圖資料集，支持機器學習輔助邏輯最佳化的研究與比較。
-- **資料產生**：使用 [ABC 邏輯合成工具](https://people.eecs.berkeley.edu/~alanmi/abc/)對電路執行不同操作序列，保持功能相同並調整圖結構；每個電路有 1500 組序列，每組 20 次操作。
-- **官方資料**：初始、中間與最終 AIG，以及 AND 閘個數、路徑長度、面積與延遲等結果。[AIG（定義見原論文第 1.1 節）](https://arxiv.org/html/2110.11292#S1.SS1)是有向非循環圖，內部頂點為雙輸入 AND 閘，邊可帶反相屬性，輸入端與輸出端也屬於圖的頂點。
-- **論文示範**：根據初始圖與操作序列預測流程品質；本專題可自訂具有圖論核心的其他任務。
-- **本專題素材**：`openabc_data/` 隨附 27 個電路的初始圖、操作序列、實際結果與切分資料。允許由官方來源選用其他資料，須另存並交代來源、版本、授權、前處理與切分；方法與實驗程式由各組設計。
+## 2. Dataset
 
-[原始論文](https://arxiv.org/abs/2110.11292) · [OpenABC 原始儲存庫](https://github.com/NYU-MLDA/OpenABC) · [官方資料發布頁](https://zenodo.org/records/6399454)
+本研究使用課程提供的 OpenABC-D 資料子集。
 
-使用官方模型、程式或第三方資源時，須標示來源與自行完成的貢獻。
+- 電路數量：27 個
+- 每個電路：1,500 組合成操作序列
+- 每組操作序列：20 個操作
+- 總樣本數：40,500 筆
+- 操作代碼：0–6，共 7 種類別
 
-## 取得與檢查隨附資料
+### Dataset Splits
 
-資料已附於專案，可直接使用。最小讀取與檢查工具：
+| Dataset | Train | Validation | Test |
+|---|---:|---:|---:|
+| set1 | 24,300 | 2,700 | 13,500 |
+| set2 | 21,000 | 6,000 | 13,500 |
 
-```bash
-python -m pip install -r requirements.txt
-python dataset_tools/check_data.py
-python dataset_tools/example.py --split set1
+- **set1：** 訓練與測試資料可以包含相同電路，主要評估已知電路上的新合成操作序列。
+- **set2：** 測試電路與訓練、驗證電路不同，主要評估未見電路的泛化能力。
+
+預測目標為官方提供的標準化 AND Gate 數量標籤（label），因此 MAE 與 RMSE 均以標準化尺度表示。
+
+## 3. Graph Theory and Feature Extraction
+
+本研究使用 AIG 作為電路圖表示。AIG 是有向非循環圖（DAG），包含節點、邊及可能帶有反相屬性的連接。
+
+從初始電路圖提取 16 個圖論特徵，包括：
+
+- Node Count
+- Edge Count
+- Node Type Counts
+- Average Degree
+- Maximum Degree
+- Normal Edge Count
+- Inverted Edge Count
+- NINV Statistics
+- DAG Longest Path
+
+合成操作序列則使用 One-hot Encoding：
+
+- 20 個操作位置
+- 每個位置 7 個類別
+- 共 140 個操作特徵
+
+因此，完整模型輸入包含：
+
+| Feature Group | Dimensions |
+|---|---:|
+| Graph Features | 16 |
+| Operation Features | 140 |
+| Combined Features | 156 |
+
+## 4. Methodology
+
+本研究使用以下機器學習方法：
+
+- Linear Regression：線性基準模型。
+- Random Forest Regressor：非線性預測模型。
+
+主要評估指標：
+
+- MAE：平均絕對誤差，越低越好。
+- RMSE：均方根誤差，越低越好。
+- R²：決定係數，越高通常越好；負值表示模型表現比預測測試集平均值還差。
+
+### Experimental Design
+
+1. set1：比較 Operation Only 與 Graph + Operation。
+2. set2：比較 Operation Only 與 Raw Graph + Operation。
+3. Feature Importance：分析圖論特徵與操作特徵的重要性。
+4. Normalized Graph Experiment：將部分原始圖論特徵轉換為比例型特徵，探索跨電路泛化改善的可能性。
+
+Random Forest 主要實驗參數：
+
+- n_estimators = 300
+- min_samples_leaf = 2
+- random_state = 42
+
+## 5. Experimental Results
+
+### Experiment 1: set1
+
+| Model | Test MAE | Test RMSE | Test R² |
+|---|---:|---:|---:|
+| RF Operation Only | 0.7464 | 0.9303 | 0.1520 |
+| RF Graph + Operation | 0.6920 | 0.8643 | 0.2680 |
+
+加入圖論特徵後，Test RMSE 降低約 7.09%。
+
+此結果支持圖論結構資訊能補充已知電路新操作序列的預測資訊。
+
+### Experiment 2: set2
+
+| Model | Test MAE | Test RMSE | Test R² |
+|---|---:|---:|---:|
+| RF Operation Only | 0.6442 | 0.8233 | 0.3222 |
+| RF Graph + Operation | 0.8377 | 1.0565 | -0.1162 |
+
+在未見電路的測試情境中，加入原始圖論特徵後，RMSE 增加約 28.32%，模型沒有取得較好的泛化表現。
+
+### Experiment 3: Normalized Graph Features
+
+| Model | Test RMSE | Test R² |
+|---|---:|---:|
+| RF Operation Only | 0.8233 | 0.3222 |
+| RF Normalized Graph + Operation | 1.0256 | -0.0518 |
+
+比例型圖論特徵相較原始圖論特徵略有改善，但仍未超越 Operation Only。
+
+此實驗屬於探索性分析，因為特徵設計是在觀察 set2 測試結果後進行，不能視為完全獨立的最終測試。
+
+## 6. Feature Importance Analysis
+
+在 set1 的 Random Forest Graph + Operation 模型中，特徵重要性群組統計如下：
+
+| Feature Group | Importance |
+|---|---:|
+| Graph Features | 39.66% |
+| Operation Features | 60.34% |
+
+重要的圖論特徵包括：
+
+1. dag_longest_path
+2. node_type_1_count
+3. maximum_row1_degree
+4. maximum_degree
+5. node_type_0_count
+
+其中 DAG Longest Path 的重要性最高，約為 0.0662。
+
+此結果反映模型在 set1 中使用特徵的情況，不代表特徵與合成品質之間具有因果關係。
+
+## 7. Generalization Analysis
+
+進一步比較 set2 訓練與測試電路的圖論特徵範圍，發現：
+
+- 9 個測試電路的 Node Count 全部超出訓練資料範圍。
+- 9 個測試電路的 Edge Count 全部超出訓練資料範圍。
+- 8 個測試電路的 Inverted Edge Count 超出訓練資料範圍。
+- 7 個測試電路的 Maximum Degree 超出訓練資料範圍。
+
+這顯示訓練與測試電路存在明顯的結構規模差異，可能是模型跨電路泛化表現下降的原因之一。
+
+## 8. Conclusion
+
+本研究得到以下結論：
+
+1. 在 set1 中，加入圖論特徵能改善已知電路的新操作序列預測。
+2. 在 set2 中，原始圖論特徵沒有改善未見電路的預測表現。
+3. 比例型圖論特徵可以部分改善原始圖論特徵的結果，但仍未超越只有操作序列的模型。
+4. 電路圖結構規模差異可能影響模型的跨電路泛化能力。
+
+未來可進一步研究更具可遷移性的圖論特徵、圖神經網路，以及更多不同規模的電路資料。
+
+## 9. Project Structure
+
+```text
+OpenABC-D-Graph-Prediction/
+├── README.md
+├── requirements.txt
+├── feature_extraction.py
+├── feature_extraction_set2.py
+├── train_model.py
+├── rf_ablation.py
+├── rf_ablation_set2.py
+├── rf_normalized_set2.py
+├── analyze_features.py
+├── analyze_set2.py
+├── analyze_graph_shift.py
+├── final_summary.py
+├── final_results/
+└── docs/
+    ├── index.html
+    ├── styles.css
+    └── app.js
 ```
 
-工具只涵蓋隨附子集；擴充官方資料由各組自行處理與驗證。
+## 10. Environment and Reproducibility
 
-## 繳交、展示與評分
+建議環境：
 
-2–4 人一組。由組長於 **2026/12/23（三）19:00** 前，統一於新雲端數位學習平台上傳：
+- Python 3.10
+- NumPy 1.26.4
+- Pandas 2.2.3
+- PyTorch
+- Scikit-learn
+- Matplotlib
+- Joblib
 
-1. `url.txt`：依 [url_template.txt](url_template.txt) 填入專案展示網址與 **GitHub 公開儲存庫網址**；儲存庫須提供程式碼及可重現的執行方式。
-2. **簡報檔 `.pptx`**。
-3. `members.txt`：依 [members_template.txt](members_template.txt) 填寫組別編號、組長姓名與全體成員學號及姓名。
+安裝套件：
 
-展示網頁須可直接瀏覽，包含研究問題與圖論依據、資料來源、方法、指標、至少兩組對照實驗、圖表與操作示範、結果與失敗分析、限制、執行方式、成員分工、AI 使用揭露及參考文獻。
+```bash
+pip install -r requirements.txt
+```
 
-展示為 **2026/12/24（四）、12/31（四）**，兩次皆須出席；每組 30 分鐘，含專題介紹、現場示範與問答，全員參與。
+本專題使用課程提供的 OpenABC-D 資料及 `dataset_tools` 工具。請依課程資料包取得 `openabc_data/` 與 `dataset_tools/`，並放在專案根目錄。
 
-**程式 20 分、專案展示網頁 20 分、展示與問答 60 分**；專題佔學期 40%。網頁內容與 AI 使用揭露規定見說明書。
+資料準備完成後，可依序執行：
 
-教師將於評分完成後，邀請至多 3 組進一步深化研究、撰寫論文，並投稿至國際會議。
+```bash
+python feature_extraction.py
+python rf_ablation.py
+
+python feature_extraction_set2.py
+python rf_ablation_set2.py
+
+python analyze_features.py
+python analyze_set2.py
+python analyze_graph_shift.py
+
+python rf_normalized_set2.py
+python final_summary.py
+```
+
+注意：以上指令需搭配課程提供的資料及相應程式檔案。各階段產生的 CSV、模型與圖表會儲存在對應資料夾。
+
+## 11. Website
+
+專題展示網站：
+
+https://yang1231103-sys.github.io/OpenABC-D-Graph-Prediction/
+
+## 12. References and Acknowledgements
+
+- OpenABC: https://github.com/NYU-MLDA/OpenABC
+- OpenABC-D Dataset: https://zenodo.org/records/6399454
+- Original Paper: https://arxiv.org/abs/2110.11292
+- ABC Logic Synthesis Tool: https://people.eecs.berkeley.edu/~alanmi/abc/
+
+本研究使用課程提供的 OpenABC-D 資料與工具，並自行完成圖論特徵提取、機器學習實驗、結果分析及展示網站。
+
+## 13. Team Members and AI Usage Disclosure
+
+- Group: [請填寫組別]
+- Members: [請填寫組員姓名與學號]
+- Contributions: [請填寫各組員實際分工]
+
+AI Usage Disclosure:
+
+[請依實際使用情形填寫 AI 工具名稱、模型版本、使用目的、提示詞或工具流程，以及相關成本。請勿填寫未實際發生的實驗或工具使用紀錄。]
