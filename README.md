@@ -249,9 +249,9 @@ https://yang1231103-sys.github.io/OpenABC-D-Graph-Prediction/
 
 ## 13. Team Members and AI Usage Disclosure
 
-- Group: [請填寫組別]
-- Members: [請填寫組員姓名與學號]
-- Contributions: [請填寫各組員實際分工]
+- Members: 江晨揚 M1454009
+
+
 
 AI Usage Disclosure:
 
